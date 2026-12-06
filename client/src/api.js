@@ -1,5 +1,6 @@
 const BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 const TOKEN_KEY = 'somafund.token';
+export const SIGNED_OUT = 'somafund:signed-out';
 
 // Storage can throw (private mode, blocked cookies), so every access is guarded.
 export const tokenStore = {
@@ -50,6 +51,12 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
   } catch (e) {
     if (e.name === 'AbortError') throw e;
     throw new ApiError('Cannot reach the server. Check your connection and try again.', 0);
+  }
+
+  // An expired or revoked token: forget it and let the app send the person to sign in.
+  if (res.status === 401 && token) {
+    tokenStore.clear();
+    window.dispatchEvent(new Event(SIGNED_OUT));
   }
 
   const data = await res.json().catch(() => null);

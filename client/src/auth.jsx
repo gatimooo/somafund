@@ -18,6 +18,12 @@ export function AuthProvider({ children }) {
       .finally(() => setReady(true));
   }, []);
 
+  useEffect(() => {
+    const onSignedOut = () => setUser(null);
+    window.addEventListener(SIGNED_OUT, onSignedOut);
+    return () => window.removeEventListener(SIGNED_OUT, onSignedOut);
+  }, []);
+
   const value = useMemo(() => {
     const finish = (res) => {
       tokenStore.set(res.access_token);
