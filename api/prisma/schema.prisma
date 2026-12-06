@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  APPLICANT
+  OFFICER
+}
+
+enum FundType {
+  STIPEND
+  EXAM_FEE
+  DEVICE_LOAN
+  LAB_ACCESS
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  DISBURSED
+  CANCELLED
+}
+
+enum ResourceKind {
+  DEVICE
+  LAB
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           Int                @id @default(autoincrement())
+  email        String             @unique
+  name         String
+  password     String
+  role         Role               @default(APPLICANT)
+  createdAt    DateTime           @default(now())
+  applications Application[]
+  bookings     Booking[]
+  actedEvents  ApplicationEvent[] @relation("EventActor")
+}
+
+model Fund {
+  id              Int           @id @default(autoincrement())
+  title           String
+  description     String
+  type            FundType
+  budgetTotal     Int           @default(0)
+  budgetRemaining Int           @default(0)
+  maxAward        Int           @default(0)
+  deadline        DateTime
+  isOpen          Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  applications    Application[]
+
+  @@index([type])
+  @@index([isOpen])
+}
+
+model Application {
+  id              Int                @id @default(autoincrement())
+  userId          Int
+  fundId          Int
+  amountRequested Int                @default(0)
+  amountAwarded   Int?
+  reason          String
+  status          ApplicationStatus  @default(SUBMITTED)
+  officerNote     String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  user            User               @relation(fields: [userId], references: [id])
+  fund            Fund               @relation(fields: [fundId], references: [id])
+  events          ApplicationEvent[]
+
+  // one application per person per fund; a duplicate becomes a 409
+  @@unique([userId, fundId])
+  @@index([status])
+}
+
+// the visible status timeline: every change is recorded
+model ApplicationEvent {
+  id            Int               @id @default(autoincrement())
+  applicationId Int
+  status        ApplicationStatus
+  note          String?
+  actorId       Int?
+  createdAt     DateTime          @default(now())
+  application   Application       @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  actor         User?             @relation("EventActor", fields: [actorId], references: [id])
+
+  @@index([applicationId])
+}
+
+model Resource {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique
+  kind        ResourceKind
+  description String?
+  bookings    Booking[]
+}
+
+model Booking {
+  id         Int           @id @default(autoincrement())
+  userId     Int
+  resourceId Int
+  date       DateTime      @db.Date
+  startTime  String
+  endTime    String
+  status     BookingStatus @default(CONFIRMED)
+  createdAt  DateTime      @default(now())
+  user       User          @relation(fields: [userId], references: [id])
+  resource   Resource      @relation(fields: [resourceId], references: [id])
+
+  @@index([resourceId, date])
+  @@index([userId])
+}
