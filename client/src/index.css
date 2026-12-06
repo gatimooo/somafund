@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.5rem;
+  --background: #f2f6f4;
+  --foreground: #1c211e;
+  --card: #ffffff;
+  --card-foreground: #1c211e;
+  --popover: #ffffff;
+  --popover-foreground: #1c211e;
+  --primary: #0b5d4b;
+  --primary-foreground: #ffffff;
+  --secondary: #dcebe4;
+  --secondary-foreground: #084538;
+  --muted: #e5ebe8;
+  --muted-foreground: #525c56;
+  --accent: #dcebe4;
+  --accent-foreground: #084538;
+  --destructive: #a3261b;
+  --border: #d2dad6;
+  --input: #6b756f;
+  --ring: #0b5d4b;
+}
+
+@theme {
+  --font-sans: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  /* 44px minimum touch targets for every control (checkboxes sit inside a 44px label). */
+  button:not([role='checkbox']),
+  [role='combobox'],
+  [data-slot='button'],
+  input:not([type='checkbox']) {
+    min-height: 2.75rem;
+  }
+}
+
+/* A clear 3px focus ring on every control, stronger than the default 50% ring. */
+:focus-visible {
+  outline: 3px solid var(--ring) !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
