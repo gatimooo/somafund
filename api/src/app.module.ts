@@ -6,9 +6,10 @@ import { HealthController } from './health/health.controller';
 import { AuthModule } from './auth/auth.module';
 import { FundsModule } from './funds/funds.module';
 import { ApplicationsModule } from './applications/applications.module';
+import { SavedModule } from './saved/saved.module';
 
 @Module({
-  imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]), PrismaModule, AuthModule, FundsModule, ApplicationsModule],
+  imports: [ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]), PrismaModule, AuthModule, FundsModule, ApplicationsModule, SavedModule],
   controllers: [HealthController],
   providers: [ThrottlerGuard, { provide: APP_GUARD, useExisting: ThrottlerGuard }],
 })
