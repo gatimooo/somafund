@@ -9,7 +9,7 @@ It supports **SDG 4 (quality education)** and **SDG 10 (reduced inequalities)**.
 | | |
 |---|---|
 | App | https://somafund.vercel.app |
-| API | https://somafund.onrender.com (health check: `/health`) |
+| API | https://somafund.onrender.com/health (the API has no home page, so also try `/funds` or `/resources`) |
 
 The API runs on a free hosting plan and sleeps when idle, so the first request can take up to a minute. The app shows a notice while it wakes up.
 
