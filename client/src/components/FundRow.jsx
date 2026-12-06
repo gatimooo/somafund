@@ -1,5 +1,5 @@
 import { Bookmark } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth.jsx';
 import { useSaved } from '@/saved.jsx';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +16,8 @@ export default function FundRow({ fund }) {
   const money = isMoneyType(fund.type);
   const spent = fund.budgetTotal - fund.budgetRemaining;
   const spentPct = fund.budgetTotal > 0 ? Math.round((spent / fund.budgetTotal) * 100) : 0;
+  // Officers review applications, so the API does not let them file one.
+  const canApply = open && user?.role !== 'OFFICER';
 
   const onSave = () => {
     if (!user) {
@@ -62,17 +64,26 @@ export default function FundRow({ fund }) {
           </div>
         )}
       </div>
-      <Button
-        type="button"
-        variant="outline"
-        className="justify-self-start self-start border-input aria-pressed:border-primary aria-pressed:bg-secondary aria-pressed:text-secondary-foreground"
-        aria-pressed={saved}
-        onClick={onSave}
-      >
-        <Bookmark aria-hidden="true" fill={saved ? 'currentColor' : 'none'} />
-        <span>{saved ? 'Saved' : 'Save'}</span>
-        <span className="sr-only"> {fund.title}</span>
-      </Button>
+      <div className="flex flex-wrap gap-2 self-start sm:flex-col">
+        {canApply && (
+          <Button asChild className="min-h-11">
+            <Link to={`/funds/${fund.id}/apply`}>
+              Apply<span className="sr-only"> for {fund.title}</span>
+            </Link>
+          </Button>
+        )}
+        <Button
+          type="button"
+          variant="outline"
+          className="border-input aria-pressed:border-primary aria-pressed:bg-secondary aria-pressed:text-secondary-foreground"
+          aria-pressed={saved}
+          onClick={onSave}
+        >
+          <Bookmark aria-hidden="true" fill={saved ? 'currentColor' : 'none'} />
+          <span>{saved ? 'Saved' : 'Save'}</span>
+          <span className="sr-only"> {fund.title}</span>
+        </Button>
+      </div>
     </li>
   );
 }
