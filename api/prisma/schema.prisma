@@ -48,6 +48,7 @@ model User {
   applications Application[]
   bookings     Booking[]
   actedEvents  ApplicationEvent[] @relation("EventActor")
+  savedFunds   SavedFund[]
 }
 
 model Fund {
@@ -62,6 +63,7 @@ model Fund {
   isOpen          Boolean       @default(true)
   createdAt       DateTime      @default(now())
   applications    Application[]
+  savedBy         SavedFund[]
 
   @@index([type])
   @@index([isOpen])
@@ -123,4 +125,14 @@ model Booking {
 
   @@index([resourceId, date])
   @@index([userId])
+}
+
+model SavedFund {
+  userId    Int
+  fundId    Int
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fund      Fund     @relation(fields: [fundId], references: [id], onDelete: Cascade)
+
+  @@id([userId, fundId])
 }
