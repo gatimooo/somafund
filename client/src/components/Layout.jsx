@@ -26,8 +26,9 @@ export default function Layout() {
           </Link>
           <nav aria-label="Main" className="order-3 flex w-full gap-1 sm:order-none sm:ml-6 sm:mr-auto sm:w-auto">
             <NavLink to="/" end className={navClass}>Funds</NavLink>
-            <NavLink to="/saved" className={navClass}>Saved</NavLink>
+            {user?.role !== 'OFFICER' && <NavLink to="/saved" className={navClass}>Saved</NavLink>}
             {user?.role === 'APPLICANT' && <NavLink to="/applications" className={navClass}>Applications</NavLink>}
+            {user?.role === 'OFFICER' && <NavLink to="/review" className={navClass}>Review</NavLink>}
           </nav>
           <div className="flex items-center gap-2">
             {user ? (

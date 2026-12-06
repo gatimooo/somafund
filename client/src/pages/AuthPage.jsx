@@ -12,7 +12,7 @@ export default function AuthPage({ mode }) {
   const { user, login, register } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from ?? '/';
+  const from = location.state?.from ?? (user?.role === 'OFFICER' ? '/review' : '/');
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
@@ -26,9 +26,10 @@ export default function AuthPage({ mode }) {
     setError('');
     setPending(true);
     try {
-      if (isRegister) await register(form.name.trim(), form.email.trim(), form.password);
-      else await login(form.email.trim(), form.password);
-      navigate(from, { replace: true });
+      const signedIn = isRegister
+        ? await register(form.name.trim(), form.email.trim(), form.password)
+        : await login(form.email.trim(), form.password);
+      navigate(location.state?.from ?? (signedIn.role === 'OFFICER' ? '/review' : '/'), { replace: true });
     } catch (err) {
       setError(err.message);
       setPending(false);
